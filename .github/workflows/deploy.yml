@@ -32,6 +32,11 @@ jobs:
           # a marker naming this exact version: the check below reads it back from pilotone.eu, which proves the upload
           # landed in the folder the website is served from (comparing page files alone passes when nothing changed)
           echo "$GITHUB_SHA" > p1/version.txt
+          # the host tells browsers to keep .js/.css for 7 days: stamp their links with this version so every publish
+          # is picked up at once (the page itself is not cached that way)
+          V="${GITHUB_SHA:0:8}"
+          sed -i -E "s#(href=\"p1/final\.css|src=\"p1/final\.js|href=\"p1/css/base\.css|href=\"p1/css/a\.css)\"#\\1?v=$V\"#g" index.html
+          grep -c "?v=$V" index.html
           # encrypted FTP; the host's certificate may be issued to the server's own name, so its name is not checked
           lftp -u "$FTP_USERNAME,$FTP_PASSWORD" "$FTP_SERVER" -e "set ftp:ssl-force true; set ftp:ssl-protect-data true; set ssl:verify-certificate no; mirror -R --no-perms --verbose p1 p1; put index.html -o index.html; bye"
       - name: Check pilotone.eu now serves this version
