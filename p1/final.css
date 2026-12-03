@@ -16,7 +16,8 @@ h1,h2,h3{font-stretch:112%;font-weight:800;letter-spacing:-.035em;line-height:1.
 .hero-d{position:relative;overflow:clip;border-bottom:1px solid var(--line)}
 .hero-d-in{position:relative;z-index:2;min-height:calc(100svh - 4.75rem - 7.5rem);display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);align-items:center}
 .hero-copy-d{display:flex;flex-direction:column;gap:1.25rem;padding-block:clamp(2.5rem,4vw,4.5rem)}
-.hero-d h1{font-size:clamp(3rem,1.5rem + 4.2vw,6.2rem);font-weight:850;letter-spacing:-.045em;line-height:.95}
+/* title is "The [revolving type]" on row one, then "BRAND trading bureau": a size down so "BRAND trading" shares a row on desktop */
+.hero-d h1{font-size:clamp(2.5rem,1.25rem + 3.5vw,5.2rem);font-weight:850;letter-spacing:-.045em;line-height:.95}
 .hero-d h1 .hi{color:var(--brand)}
 .hero-d h1 .rot-w{letter-spacing:-.045em}   /* the h1's tracking, in the word's own em: a word shrunk to fit keeps it */
 .hero-d .sub{font:700 clamp(1.25rem,1.05rem + .6vw,1.7rem)/1.25 var(--f-head);font-stretch:108%;color:var(--brand)}

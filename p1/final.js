@@ -80,7 +80,7 @@
 
 })();
 
-/* revolving words: the genre after "Brands for" and the blue word in the hero title (BRAND, DENTAL CARE, SKIN CARE ...
+/* revolving words: the genre after "Brands for" and the blue word in the hero title (DENTAL CARE, SKIN CARE ...
    HOME & LAUNDRY); each only while on screen and the tab is visible */
 document.querySelectorAll('.rot').forEach(function (r) {
   var w = r.querySelector('.rot-w'), words = r.getAttribute('data-words').split('|').map(function (x) { var t = document.createElement('textarea'); t.innerHTML = x; return t.value; });
