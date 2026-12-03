@@ -1,0 +1,41 @@
+# Puts the site on pilotone.eu (SiteBunker hosting, the website folder only) on every push to main.
+# It uploads index.html and the p1 folder, adding and updating only: it never deletes anything on the server, so
+# WordPress, .htaccess and everything else there stay as they are. Email is a separate system and is not touched.
+# Needs three repository secrets, entered by Jax in GitHub (Settings > Secrets and variables > Actions):
+#   FTP_SERVER   (e.g. ftp.pilotone.eu)   FTP_USERNAME   FTP_PASSWORD   (an FTP login limited to public_html)
+# Until they exist, the run just says so and deploys nothing.
+name: Deploy to pilotone.eu
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+concurrency: deploy
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Is the FTP login set up?
+        id: ready
+        env:
+          S: ${{ secrets.FTP_SERVER }}
+        run: |
+          if [ -n "$S" ]; then echo "ok=1" >> "$GITHUB_OUTPUT"; else echo "::warning::FTP secrets not set yet, nothing was deployed"; fi
+      - name: Upload index.html and p1/ (adds and updates only, never deletes)
+        if: steps.ready.outputs.ok == '1'
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq lftp
+          # encrypted FTP; the host's certificate may be issued to the server's own name, so its name is not checked
+          lftp -u "$FTP_USERNAME,$FTP_PASSWORD" "$FTP_SERVER" -e "set ftp:ssl-force true; set ftp:ssl-protect-data true; set ssl:verify-certificate no; mirror -R --no-perms --verbose p1 p1; put index.html -o index.html; bye"
+      - name: Check pilotone.eu now serves this version
+        if: steps.ready.outputs.ok == '1'
+        run: |
+          for i in 1 2 3 4 5 6; do
+            if curl -fsS "https://pilotone.eu/index.html?v=$GITHUB_SHA" | cmp -s - index.html; then echo "pilotone.eu is serving this version"; exit 0; fi
+            sleep 10
+          done
+          echo "::error::pilotone.eu is not serving the version just uploaded"; exit 1
