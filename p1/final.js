@@ -85,12 +85,12 @@
 document.querySelectorAll('.rot').forEach(function (r) {
   var w = r.querySelector('.rot-w'), words = r.getAttribute('data-words').split('|').map(function (x) { var t = document.createElement('textarea'); t.innerHTML = x; return t.value; });
   var i = 0, on = false, timer = 0;
-  /* hero word: it never wraps and may run past the title out over the globe, but never past the window's right edge
-     minus the side gutter (the .wrap's padding = --gut); only there is the word itself shrunk, just enough to fit */
+  /* hero word: it never wraps and never leaves the title's own box (nor the window minus the side gutter): a word
+     too long for the first line is shrunk, the word only, just enough to fit; words that fit stay full size */
   var fit = r.classList.contains('rot-inline') ? function () {
     w.style.fontSize = '';
     var wrap = r.closest('.wrap'), gut = wrap ? parseFloat(getComputedStyle(wrap).paddingRight) || 0 : 0;
-    var limit = document.documentElement.clientWidth - gut, b = w.getBoundingClientRect();
+    var h1 = r.closest('h1'), limit = Math.min(document.documentElement.clientWidth - gut, h1 ? h1.getBoundingClientRect().right : Infinity), b = w.getBoundingClientRect();
     if (b.right <= limit || b.width <= 0) return;
     var fs = parseFloat(getComputedStyle(w).fontSize) * (limit - b.left) / b.width;
     for (var k = 0; k < 20; k++) {
