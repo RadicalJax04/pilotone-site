@@ -29,13 +29,16 @@ jobs:
           FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq lftp
+          # a marker naming this exact version: the check below reads it back from pilotone.eu, which proves the upload
+          # landed in the folder the website is served from (comparing page files alone passes when nothing changed)
+          echo "$GITHUB_SHA" > p1/version.txt
           # encrypted FTP; the host's certificate may be issued to the server's own name, so its name is not checked
           lftp -u "$FTP_USERNAME,$FTP_PASSWORD" "$FTP_SERVER" -e "set ftp:ssl-force true; set ftp:ssl-protect-data true; set ssl:verify-certificate no; mirror -R --no-perms --verbose p1 p1; put index.html -o index.html; bye"
       - name: Check pilotone.eu now serves this version
         if: steps.ready.outputs.ok == '1'
         run: |
           for i in 1 2 3 4 5 6; do
-            if curl -fsS "https://pilotone.eu/index.html?v=$GITHUB_SHA" | cmp -s - index.html; then echo "pilotone.eu is serving this version"; exit 0; fi
+            if [ "$(curl -fsS "https://pilotone.eu/p1/version.txt?v=$GITHUB_SHA$i" | tr -d '[:space:]')" = "$GITHUB_SHA" ] && curl -fsS "https://pilotone.eu/index.html?v=$GITHUB_SHA$i" | cmp -s - index.html; then echo "pilotone.eu is serving this version"; exit 0; fi
             sleep 10
           done
-          echo "::error::pilotone.eu is not serving the version just uploaded"; exit 1
+          echo "::error::pilotone.eu is not serving the version just uploaded (wrong upload folder, or a cache)"; exit 1
