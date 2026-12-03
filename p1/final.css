@@ -18,6 +18,7 @@ h1,h2,h3{font-stretch:112%;font-weight:800;letter-spacing:-.035em;line-height:1.
 .hero-copy-d{display:flex;flex-direction:column;gap:1.25rem;padding-block:clamp(2.5rem,4vw,4.5rem)}
 .hero-d h1{font-size:clamp(3rem,1.5rem + 4.2vw,6.2rem);font-weight:850;letter-spacing:-.045em;line-height:.95}
 .hero-d h1 .hi{color:var(--brand)}
+.hero-d h1 .rot-w{letter-spacing:-.045em}   /* the h1's tracking, in the word's own em: a word shrunk to fit keeps it */
 .hero-d .sub{font:700 clamp(1.25rem,1.05rem + .6vw,1.7rem)/1.25 var(--f-head);font-stretch:108%;color:var(--brand)}
 .hero-d .lead{max-width:34ch}
 .globe{position:absolute;z-index:1;right:max(-12vw,-14rem);top:50%;translate:0 -50%;width:min(64vw,64rem);aspect-ratio:1;pointer-events:none}

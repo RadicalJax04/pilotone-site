@@ -80,15 +80,36 @@
 
 })();
 
-/* revolving words: the genre after "Brands for" and the blue word in the hero title (BRAND, DENTAL, BEAUTY, MAKEUP);
-   each only while on screen and the tab is visible */
+/* revolving words: the genre after "Brands for" and the blue word in the hero title (BRAND, DENTAL CARE, SKIN CARE ...
+   HOME & LAUNDRY); each only while on screen and the tab is visible */
 document.querySelectorAll('.rot').forEach(function (r) {
   var w = r.querySelector('.rot-w'), words = r.getAttribute('data-words').split('|').map(function (x) { var t = document.createElement('textarea'); t.innerHTML = x; return t.value; });
   var i = 0, on = false, timer = 0;
+  /* hero word: it never wraps and may run past the title out over the globe, but never past the window's right edge
+     minus the side gutter (the .wrap's padding = --gut); only there is the word itself shrunk, just enough to fit */
+  var fit = r.classList.contains('rot-inline') ? function () {
+    w.style.fontSize = '';
+    var wrap = r.closest('.wrap'), gut = wrap ? parseFloat(getComputedStyle(wrap).paddingRight) || 0 : 0;
+    var limit = document.documentElement.clientWidth - gut, b = w.getBoundingClientRect();
+    if (b.right <= limit || b.width <= 0) return;
+    var fs = parseFloat(getComputedStyle(w).fontSize) * (limit - b.left) / b.width;
+    for (var k = 0; k < 20; k++) {
+      w.style.fontSize = Math.floor(fs * 100) / 100 + 'px';
+      if (w.getBoundingClientRect().right <= limit) break;
+      fs -= 0.5;
+    }
+  } : null;
+  if (fit) {
+    var rz = 0;
+    addEventListener('resize', function () { cancelAnimationFrame(rz); rz = requestAnimationFrame(fit); });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+    fit();
+  }
   function next() {
     w.classList.add('out');
     setTimeout(function () {
       i = (i + 1) % words.length; w.textContent = words[i];
+      if (fit) fit();
       w.classList.remove('out'); w.classList.add('pre'); void w.offsetWidth; w.classList.remove('pre');
     }, 320);
   }
