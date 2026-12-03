@@ -91,6 +91,9 @@ document.querySelectorAll('.rot').forEach(function (r) {
     w.style.fontSize = '';
     var wrap = r.closest('.wrap'), gut = wrap ? parseFloat(getComputedStyle(wrap).paddingRight) || 0 : 0;
     var h1 = r.closest('h1'), limit = Math.min(document.documentElement.clientWidth - gut, h1 ? h1.getBoundingClientRect().right : Infinity), b = w.getBoundingClientRect();
+    // where the globe sits beside the title (desktop), the word stops a clear gap before the globe's left edge
+    var g = document.querySelector('.globe'), gb = g && g.getBoundingClientRect();
+    if (gb && gb.width && gb.top < b.bottom && gb.bottom > b.top && gb.left > b.left) limit = Math.min(limit, gb.left - parseFloat(getComputedStyle(document.documentElement).fontSize) * 2.5);
     if (b.right <= limit || b.width <= 0) return;
     var fs = parseFloat(getComputedStyle(w).fontSize) * (limit - b.left) / b.width;
     for (var k = 0; k < 20; k++) {
